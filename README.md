@@ -8,4 +8,5 @@
 - 본문: World English Bible(공유 저작물), Schlachter 1905(공유 저작물), 개역한글판(1961)
 - 발음 기호: [ipa-dict](https://github.com/open-dict-data/ipa-dict) (MIT)
 - 일본어 억양: [kanjium](https://github.com/mifunetoshiro/kanjium) (CC BY-SA 4.0)
+- 낱말 발음: Wikimedia Commons의 원어민 녹음(앱이 그때그때 불러오며, 녹음한 이와 사용 조건을 발음 창에 표시)
 - 글꼴: Gowun Batang, Hahmlet, IBM Plex Sans KR, EB Garamond, Shippori Mincho (SIL OFL 1.1)
