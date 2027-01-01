@@ -10634,13 +10634,15 @@ function svParts(t,l){if(!WEB||OPT.hv==='d'||!SV[l]||!t)return null;const m=l+t;
     if(ps.length>1){o=[];for(const p of ps){const k=SV[l][svN(p,l)],w=k?null:hvKeys(p.trim(),l);if(k)o.push({s:k});else if(w&&w.every(x=>HV[x]))o.push(...w.map(w=>({w})));else{o=null;break}}}}
   svMemo.set(m,o);return o}
 const svBusy=new Map();
-// 누르자마자 들려주기: 받아 둔 것이 있으면 그것을, 없으면 Tatoeba 소리 서버(빠르지만 저장은 막혀 있음)에서 바로 틀고 저장은 뒤에서 한다
-async function svNow(k,l){const s=k.split('.')[1];if(!s)return svGet(k,l);const h=await(await caches.open('voice-lumen')).match('https://lumen.invalid/sv/'+l+k);if(h)return URL.createObjectURL(await h.blob());
-  setTimeout(()=>svGet(k,l).then(URL.revokeObjectURL).catch(()=>{}),1500);return`https://audio.tatoeba.org/sentences/${{en:'eng',de:'deu',ja:'jpn'}[l]}/${s}.mp3`}
+// 녹음은 앱 주소의 a/에 함께 담겨 있다. 누르자마자 들려주기: 기기에 받아 둔 것이 있으면 그것을, 없으면 앱 주소에서 바로 틀고 저장은 뒤에서 한다
+const svA=(k,l)=>'a/'+l+k.split('.')[0]+'.mp3';
+async function svNow(k,l){const h=await(await caches.open('voice-lumen')).match('https://lumen.invalid/sv/'+l+k);if(h)return URL.createObjectURL(await h.blob());
+  setTimeout(()=>svGet(k,l).then(URL.revokeObjectURL).catch(()=>{}),1500);return svA(k,l)}
 function svGet(k,l){const id=l+k;if(!svBusy.has(id))svBusy.set(id,svLoad(k,l).finally(()=>svBusy.delete(id)));return svBusy.get(id).then(b=>typeof b==='string'?b:URL.createObjectURL(b))}
 async function svLoad(k,l){const[ds,cf]=SRC[l][k[0]],id=k.slice(1).split('.')[0],me='https://lumen.invalid/sv/'+l+k,c=await caches.open('voice-lumen'),h=await c.match(me);if(h)return h.blob();
   const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r};let b;
-  if(ds)for(let i=0;;i++)try{const j=await(await get(`https://datasets-server.huggingface.co/rows?dataset=${encodeURIComponent(ds)}&config=${cf}&split=train&offset=${id}&length=1`)).json();b=await(await get(j.rows[0].row.audio[0].src)).blob();break}catch(e){if(i>1||!navigator.onLine)throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}
+  try{b=await(await get(svA(k,l))).blob()}catch{}
+  if(b);else if(ds)for(let i=0;;i++)try{const j=await(await get(`https://datasets-server.huggingface.co/rows?dataset=${encodeURIComponent(ds)}&config=${cf}&split=train&offset=${id}&length=1`)).json();b=await(await get(j.rows[0].row.audio[0].src)).blob();break}catch(e){if(i>1||!navigator.onLine)throw e;await new Promise(r=>setTimeout(r,700*(i+1)))}
   else try{b=await(await get(`https://api.tatoeba.org/v1/audios/${id}/file`)).blob()}catch(e){if(!navigator.onLine)throw e;return'https://tatoeba.org/audio/download/'+id}
   await c.put(me,new Response(b));return b}
 const svPlay=(ps,l,rate,ok)=>{const go=async f=>hvRun(await Promise.all(ps.map(p=>p.w?hvGet(p.w):f(p.s,l))),rate,ok);return go(svNow).catch(e=>{if(!ok()||e?.name==='NotAllowedError')throw e;return go(svGet)})};
@@ -10655,9 +10657,9 @@ async function hvAhead(q,l){const t=q.flatMap(x=>[...(x.ks||[]).map(k=>k[3]),...
   if(ks.length)try{await hvLook(ks);for(const k of ks)if(HV[k])await hvGet(k).then(URL.revokeObjectURL).catch(()=>{})}catch{}await ss}
 // 앱을 열면 세 언어의 지금 단원과 다음 단원 문장을 조용히 받아 둔다. 녹음 서버가 느려도 배울 때는 기다리지 않게 한다
 async function svWarm(){if(!WEB||OPT.hv==='d'||!navigator.onLine||navigator.connection?.saveData)return;const q=[];
-  for(const d of[0,1])for(const l of Object.keys(C)){const u=C[l].weeks[where(l,nextDay(l)).i+d];if(u)for(const x of[...u.s,...(u.d?.l||[])])for(const p of svParts(x.t,l)||[])if(p.s)q.push([p.s,l])}
+  for(const d of[0,1,2,3])for(const l of Object.keys(C)){const u=C[l].weeks[where(l,nextDay(l)).i+d];if(u)for(const x of[...u.s,...(u.d?.l||[])])for(const p of svParts(x.t,l)||[])if(p.s)q.push([p.s,l])}
   const c=await caches.open('voice-lumen');
-  await Promise.all([0,1].map(async f=>{for(const[k,l]of q)if(+k.includes('.')===f&&navigator.onLine&&!(await c.match('https://lumen.invalid/sv/'+l+k))){await svGet(k,l).then(URL.revokeObjectURL).catch(()=>{});await new Promise(r=>setTimeout(r,300))}}))}
+  await Promise.all([0,1].map(async f=>{for(const[k,l]of q)if(+k.includes('.')===f&&navigator.onLine&&!(await c.match('https://lumen.invalid/sv/'+l+k))){await svGet(k,l).then(URL.revokeObjectURL).catch(()=>{});await new Promise(r=>setTimeout(r,60))}}))}
 // 이 말을 들려줄 수 없는가: 사람 녹음이 없고 기계 목소리는 쓰지 않기로 한 때
 const noVoice=(t,l)=>{if(!WEB||OPT.hv==='d'||svParts(t,l))return false;const k=hvKeys(t,l);return k?k.some(x=>HV[x]===0):OPT.hv==='only'};
 const whoOf=f=>f.match(/Vealhurl|Back ache|Jeuwre|Fukujinzuke/)?.[0]||(/^En-uk/.test(f)?'Judith Franck':'Jeuwre');
