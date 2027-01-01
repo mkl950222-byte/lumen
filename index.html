@@ -9895,7 +9895,7 @@ const loose=s=>gbs(norm(s)).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/
 function typ(it,el,chk){
   const l=S.lang;
   el.innerHTML=`<h1>${it.h}</h1><p class="q" ${it.pl?`lang="${LANG[l].short}"`:''}>${esc(it.p)}</p>${it.sub?`<p class="dim">${esc(it.sub)}</p>`:''}<form id="tf"><input id="ti" lang="${LANG[l].short}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="답" placeholder="${esc(it.hint)}…로 시작 (${it.a.length}글자)"></form>${l==='de'?`<div class="uml">${[...'äöüß'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div>`:''}`;
-  const i=$('#ti'),go1=()=>{if(!i.value.trim())return;i.disabled=true;result(norm(i.value)===norm(it.a)||(l==='de'&&loose(i.value)===loose(it.a)),it)};
+  const i=$('#ti'),go1=()=>{if(!i.value.trim())return;i.disabled=true;result(norm(i.value)===norm(it.a)||(l!=='ja'&&loose(i.value)===loose(it.a)),it)};
   foot(chk,'확인',go1,1);i.oninput=()=>$('#ok').disabled=!i.value.trim();$('#tf').onsubmit=e=>{e.preventDefault();if(!i.disabled)go1()};
   el.onclick=e=>{const c=e.target.dataset?.c;if(c&&!i.disabled){i.setRangeText(c,i.selectionStart,i.selectionEnd,'end');i.focus();i.oninput()}};i.focus({preventScroll:true});
 }
