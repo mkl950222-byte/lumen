@@ -6,7 +6,7 @@ DS={'env':('sanchit-gandhi/vctk','default'),'ens':('ylacombe/english_dialects','
 'det':('Thorsten-Voice/TV-44kHz-Full','TV-2021.02-Neutral'),'deu':('Thorsten-Voice/TV-44kHz-Full','TV-2022.10-Neutral')}
 def get(u):
     with urllib.request.urlopen(u,timeout=40) as r:return r.read()
-T={}
+T={};os.makedirs('a',exist_ok=True)
 def one(k):
     n=k.split('.')[0];f=f'a/{n}.mp3'
     if os.path.exists(f):return

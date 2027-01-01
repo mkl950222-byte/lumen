@@ -10,7 +10,7 @@ jobs:
       - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for i in 1 2 3 4 5 6 7; do
-            python3 get.py 300; git add -A a texts.json; git commit -qm "녹음 받음 $i" || true; git push -q
+          for i in $(seq 40); do
+            python3 get.py 60; git add -A a texts.json; git commit -qm "녹음 받음 $i" || true; git push -q
             [ "$(ls a | wc -l)" -ge "$(wc -l < list.txt)" ] && break
           done
